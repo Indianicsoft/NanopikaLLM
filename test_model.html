@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Model.js Test Runner</title>
+</head>
+<body>
+    <h1>Model.js Test Runner</h1>
+    <div id="status">Initializing model... This may take a few seconds (~15M params).</div>
+    <script src="tensor.js"></script>
+    <script src="model.js"></script>
+    <script>
+        const config = {
+            vocabSize: 16000,
+            d_model: 256,
+            n_layers: 6,
+            n_heads: 8,
+            max_seq_len: 512
+        };
+
+        async function runTests() {
+            try {
+                console.log("Initializing NanoPika LLM...");
+                const start = performance.now();
+                const model = new NanoPikaLLM(config);
+                const end = performance.now();
+                console.log(`Model initialized in ${((end - start)/1000).toFixed(2)}s`);
+
+                // 1. Parameter Count
+                const params = model.getParameters();
+                let totalParams = 0;
+                params.forEach(p => totalParams += p.size);
+                console.log("Total Parameters:", totalParams.toLocaleString());
+                
+                // 2. Forward Pass
+                console.log("Running forward pass with 4 tokens...");
+                const input = [10, 20, 30, 40];
+                const forwardStart = performance.now();
+                const logits = model.forward(input);
+                const forwardEnd = performance.now();
+                
+                console.log("Logits Shape:", logits.shape);
+                console.log(`Forward pass took ${((forwardEnd - forwardStart)/1000).toFixed(2)}s`);
+                
+                if (logits.shape[0] === 4 && logits.shape[1] === 16000) {
+                    document.getElementById('status').innerText = `SUCCESS! 🚀\nParams: ${totalParams.toLocaleString()}\nForward Pass: OK`;
+                    console.log("ALL TESTS PASSED! 🚀");
+                } else {
+                    throw new Error("Invalid output shape");
+                }
+            } catch (e) {
+                document.getElementById('status').innerText = "TEST FAILED: " + e.message;
+                console.error(e);
+            }
+        }
+
+        runTests();
+    </script>
+</body>
+</html>

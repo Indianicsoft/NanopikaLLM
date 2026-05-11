@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tensor.js Test Runner</title>
+</head>
+<body>
+    <h1>Tensor.js Test Runner</h1>
+    <div id="status">Running tests... Check console.</div>
+    <script src="tensor.js"></script>
+    <script>
+        // Adjust for browser global usage if module.exports is not used
+        const { Tensor, AdamOptimizer } = typeof module !== 'undefined' ? require('./tensor.js') : { Tensor, AdamOptimizer };
+
+        function assert(condition, message) {
+            if (!condition) {
+                console.error("❌ " + message);
+                throw new Error(message || "Assertion failed");
+            }
+            console.log("✅ " + message);
+        }
+
+        function testAdd() {
+            const a = new Tensor([1, 2, 3, 4], [2, 2], true);
+            const b = new Tensor([5, 6, 7, 8], [2, 2], true);
+            const c = Tensor.add(a, b);
+            assert(c.data[0] === 6 && c.data[3] === 12, "Addition forward correct");
+            c.backward();
+            assert(a.grad[0] === 1 && b.grad[3] === 1, "Addition backward correct");
+        }
+
+        function testMatMul() {
+            const a = new Tensor([1, 2, 3, 4, 5, 6], [2, 3], true);
+            const b = new Tensor([7, 8, 9, 10, 11, 12], [3, 2], true);
+            const c = Tensor.matmul(a, b);
+            assert(c.data[0] === 58 && c.data[3] === 154, "MatMul forward correct");
+            c.backward();
+            assert(a.grad[0] === 15, "MatMul dA grad correct");
+            assert(b.grad[0] === 5, "MatMul dB grad correct");
+        }
+
+        function testSoftmax() {
+            const a = new Tensor([1, 2, 3], [1, 3], true);
+            const b = Tensor.softmax(a);
+            let sum = 0;
+            for (let i = 0; i < 3; i++) sum += b.data[i];
+            assert(Math.abs(sum - 1.0) < 1e-6, "Softmax forward sum is 1");
+            b.backward();
+            let gradSum = 0;
+            for (let i = 0; i < 3; i++) gradSum += a.grad[i];
+            assert(Math.abs(gradSum) < 1e-6, "Softmax backward grad sum is 0");
+        }
+
+        function testOptimizer() {
+            const w = new Tensor([2.0], [1], true);
+            const opt = new AdamOptimizer([w], 0.1);
+            for (let i = 0; i < 50; i++) {
+                opt.zeroGrad();
+                w.grad[0] = 2 * w.data[0];
+                opt.step();
+            }
+            assert(Math.abs(w.data[0]) < 0.1, "Adam Optimizer converged towards 0");
+        }
+
+        try {
+            testAdd();
+            testMatMul();
+            testSoftmax();
+            testOptimizer();
+            document.getElementById('status').innerText = "ALL TESTS PASSED! 🚀";
+            console.log("ALL TESTS PASSED! 🚀");
+        } catch (e) {
+            document.getElementById('status').innerText = "TEST FAILED ❌ Check Console.";
+            console.error(e);
+        }
+    </script>
+</body>
+</html>

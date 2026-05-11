@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Train.js Test Runner</title>
+    <style>
+        body { font-family: monospace; background: #05070a; color: #a5b4fc; padding: 20px; }
+        #log { white-space: pre-wrap; height: 400px; overflow-y: auto; border: 1px solid #1e1b4b; padding: 10px; background: #0a0c14; }
+        button { background: #6366f1; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>NanoPika LLM Training Console</h1>
+    
+    <div style="display: flex; gap: 20px; flex-direction: column;">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <label for="training-data-textarea" style="font-weight: bold; color: #6366f1;">Training Corpus (Input Text):</label>
+            <textarea id="training-data-textarea" placeholder="Enter training text here..." style="width: 100%; height: 150px; background: #0a0c14; color: #fff; border: 1px solid #1e1b4b; border-radius: 8px; padding: 12px; font-family: 'Fira Code', monospace; font-size: 14px; outline: none;"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button id="startBtn">Start Training</button>
+            <button id="exportBtn" style="background: #2dd4bf;">Export Model (.bin)</button>
+        </div>
+    </div>
+
+    <div id="status" style="margin: 15px 0; font-weight: bold;">Status: <span id="statusText" style="color: #2dd4bf;">Ready</span></div>
+    
+    <div style="font-weight: bold; margin-bottom: 5px; color: #6366f1;">System Logs:</div>
+    <div id="log"></div>
+
+    <script src="tensor.js"></script>
+    <script src="tokenizer.js"></script>
+    <script src="model.js"></script>
+    <script src="train.js"></script>
+    <script>
+        const logEl = document.getElementById('log');
+        const trainingDataEl = document.getElementById('training-data-textarea');
+        const statusTextEl = document.getElementById('statusText');
+
+        // Set default training data
+        trainingDataEl.value = "Nanopika AI is a state-of-the-art transformer model built entirely in Vanilla JavaScript. It demonstrates the power of the browser for high-performance neural network training and inference. The architecture features a custom autograd engine and a memory-efficient training loop.";
+
+        function log(msg) {
+            logEl.innerText += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(msg);
+        }
+
+        const config = {
+            vocabSize: 4000, // Reduced for faster experimentation
+            d_model: 128,
+            n_layers: 4,
+            n_heads: 4,
+            max_seq_len: 64
+        };
+
+        const trainConfig = {
+            epochs: 5,
+            batchSize: 2
+        };
+
+        let model, optimizer, tokenizer, dataLoader;
+
+        async function init() {
+            log("Initializing model architecture...");
+            model = new NanoPikaLLM(config);
+            optimizer = new AdamOptimizer(model.getParameters(), 0.0005);
+            log("Architecture ready. Enter training data above and click 'Start Training'.");
+        }
+
+        document.getElementById('startBtn').onclick = async () => {
+            statusTextEl.innerText = "Training...";
+            statusTextEl.style.color = "#fbbf24";
+            
+            // Redirect console logs to our terminal
+            const originalLog = console.log;
+            console.log = (msg) => {
+                log(msg);
+                originalLog(msg);
+            };
+
+            // Phase 4 Finalization: Calling the dynamic initializeNeuralPass function
+            // This handles fetching data from 'training-data-textarea' and validation internally.
+            try {
+                await initializeNeuralPass(trainConfig.epochs, trainConfig.batchSize);
+                statusTextEl.innerText = "Complete";
+                statusTextEl.style.color = "#2dd4bf";
+            } catch (err) {
+                log(`ERROR: ${err.message}`);
+                statusTextEl.innerText = "Failed";
+                statusTextEl.style.color = "#f87171";
+            }
+        };
+
+        document.getElementById('exportBtn').onclick = () => {
+            if (!model) return;
+            exportModelWeights(model);
+            log("Model weights exported as model.bin");
+        };
+
+        init();
+    </script>
+</body>
+</html>

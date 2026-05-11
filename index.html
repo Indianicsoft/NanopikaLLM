@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NanoPika // AI Neural Grid</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div id="init-overlay">
+        <div class="init-card">
+            <h1>NanoPika V3</h1>
+            <p>Initialize the neural grid by loading the model weights and vocabulary.</p>
+            <button id="boot-btn" class="btn-primary">Initialize System</button>
+            <div id="boot-status" style="margin-top: 1.5rem; font-size: 0.8rem; color: var(--accent-color);">READY TO START</div>
+        </div>
+    </div>
+
+    <header>
+        <div class="brand">NANOPICA</div>
+        <div id="status">Grid Status: <span>Offline</span></div>
+    </header>
+
+    <div style="display:none;">
+        <input type="file" id="upload-bin" accept=".bin">
+        <input type="file" id="upload-json" accept=".json">
+    </div>
+
+    <main>
+        <div id="chat-container">
+            <!-- Messages will be injected here -->
+        </div>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+                <input type="text" id="prompt" placeholder="Ask anything..." disabled autocomplete="off">
+                <button id="send" disabled title="Send Message">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="tensor.js"></script>
+    <script src="model.js"></script>
+    <script src="tokenizer.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

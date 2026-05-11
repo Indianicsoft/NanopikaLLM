@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tokenizer.js Test Runner</title>
+</head>
+<body>
+    <h1>Tokenizer.js Test Runner</h1>
+    <div id="status">Running tests... Check console.</div>
+    <script src="tokenizer.js"></script>
+    <script>
+        const assert = (condition, message) => {
+            if (!condition) {
+                console.error("❌ " + message);
+                throw new Error(message);
+            }
+            console.log("✅ " + message);
+        };
+
+        async function runTests() {
+            try {
+                const tokenizer = new BPETokenizer();
+                
+                // 1. Train on sample text
+                const trainingText = "The quick brown fox jumps over the lazy dog. The quick brown fox jumps again.";
+                tokenizer.train(trainingText, 300); // Target 300 tokens
+                
+                // 2. Encode / Decode
+                const input = "The quick brown fox jumps.";
+                const ids = tokenizer.encode(input);
+                console.log("Encoded IDs:", ids);
+                
+                const decoded = tokenizer.decode(ids);
+                console.log("Decoded:", decoded);
+                
+                // Note: decoding might not preserve exact spacing if we split by \s+ in training
+                // but for BPE it should be consistent if encode handles spaces.
+                // Our encode handles spaces by splitting and re-joining, so let's check.
+                assert(decoded.replace(/\s+/g, ' ') === input.replace(/\s+/g, ' '), "Round-trip consistency");
+
+                // 3. Serialization / Hydration
+                // Mocking export/load
+                const data = {
+                    idToToken: Object.fromEntries(tokenizer.idToToken),
+                    tokenToId: Object.fromEntries(tokenizer.tokenToId),
+                    merges: tokenizer.mergeHistory
+                };
+                const json = JSON.stringify(data);
+                
+                const newTokenizer = new BPETokenizer();
+                newTokenizer.loadVocab(json);
+                
+                const newIds = newTokenizer.encode(input);
+                assert(JSON.stringify(ids) === JSON.stringify(newIds), "Hydration consistency");
+                
+                document.getElementById('status').innerText = "ALL TESTS PASSED! 🚀";
+                console.log("ALL TESTS PASSED! 🚀");
+            } catch (e) {
+                document.getElementById('status').innerText = "TEST FAILED: " + e.message;
+                console.error(e);
+            }
+        }
+
+        runTests();
+    </script>
+</body>
+</html>

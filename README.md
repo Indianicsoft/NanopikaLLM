@@ -6,7 +6,7 @@ NanoPika // Core: 15M Edge-Deployed JS LLM
 NanoPika is a completely independent, from-scratch Large Language Model inference pipeline built in vanilla JavaScript. It runs a custom 15-million parameter architecture natively in the browser without relying on heavy Python backends, PyTorch, or TensorFlow.
 
 This repository strips away the "magic" of modern AI frameworks to expose the raw mathematical reality of autoregressive generation, matrix slicing, and state management.
-
+ 
 🧠 Core Architecture
 This is not a wrapper. The inference pipeline is built on a strict, minimalist 3-file architecture (index.html, tokenizer.js, app.js), featuring:
 
